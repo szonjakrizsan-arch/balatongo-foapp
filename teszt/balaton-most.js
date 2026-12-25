@@ -33,6 +33,8 @@
       "bm.st.Balaton átlag": "Balaton átlag",
       "bm.st.Siófok": "Siófok",
       "bm.src.storm": "Viharjelzés",
+      "bm.attr.hm": "Adatbázis: Meteorológiai Adattár, HungaroMet Nonprofit Zrt.",
+      "bm.attr.ovf": "Az adatok az Országos Vízügyi Főigazgatóságtól, mint közfeladatot ellátó szervtől származnak.",
       "bm.src.water": "Víz és vízszint",
       "bm.disclaimer": "A hivatalos jelzés a parti fényjelzés és a met.hu. Tájékoztató adat.",
       "bm.sheet.water.t": "Vízhőmérséklet",
@@ -66,6 +68,8 @@
       "bm.st.Balaton átlag": "lake average",
       "bm.st.Siófok": "Siófok",
       "bm.src.storm": "Storm warning",
+      "bm.attr.hm": "Database: Meteorológiai Adattár (Meteorological Data Repository), HungaroMet Nonprofit Zrt.",
+      "bm.attr.ovf": "The data come from the Országos Vízügyi Főigazgatóság (General Directorate of Water Management), a body performing public duties.",
       "bm.src.water": "Water and water level",
       "bm.disclaimer": "The official warning is given by the shore warning lights and met.hu. For information only.",
       "bm.sheet.water.t": "Water temperature",
@@ -99,6 +103,8 @@
       "bm.st.Balaton átlag": "Seedurchschnitt",
       "bm.st.Siófok": "Siófok",
       "bm.src.storm": "Sturmwarnung",
+      "bm.attr.hm": "Datenbank: Meteorológiai Adattár (Meteorologisches Datenarchiv), HungaroMet Nonprofit Zrt.",
+      "bm.attr.ovf": "Die Daten stammen von der Országos Vízügyi Főigazgatóság (Generaldirektion für Wasserwirtschaft), einer Stelle, die öffentliche Aufgaben wahrnimmt.",
       "bm.src.water": "Wasser und Wasserstand",
       "bm.disclaimer": "Maßgeblich sind die Warnleuchten am Ufer und met.hu. Nur zur Information.",
       "bm.sheet.water.t": "Wassertemperatur",
@@ -213,9 +219,12 @@
     document.getElementById("bmLevelV").textContent = s ? szam(s.ertek_cm, 0) + " cm" : "–";
     document.getElementById("bmLevelS").textContent = s ? tx("bm.st." + s.allomas) + " · " + ido(s.meres_utc) : "";
 
+    // Magyarul a postaládában lévő hivatalos szöveg, más nyelven a lefordított változat (a hivatalos nevek magyarul maradnak)
+    var hm = nyelv() === "hu" ? ((v && v.forras) || tx("bm.attr.hm")) : tx("bm.attr.hm");
+    var ovf = nyelv() === "hu" ? ((w && w.forras) || (s && s.forras) || tx("bm.attr.ovf")) : tx("bm.attr.ovf");
     document.getElementById("bmSrc").innerHTML =
-      esc(tx("bm.src.storm")) + " – " + esc((v && v.forras) || "Adatbázis: Meteorológiai Adattár, HungaroMet Nonprofit Zrt.") + "<br>" +
-      esc(tx("bm.src.water")) + " – " + esc((w && w.forras) || (s && s.forras) || "Az adatok az Országos Vízügyi Főigazgatóságtól, mint közfeladatot ellátó szervtől származnak.") + "<br>" +
+      esc(tx("bm.src.storm")) + " – " + esc(hm) + "<br>" +
+      esc(tx("bm.src.water")) + " – " + esc(ovf) + "<br>" +
       esc(tx("bm.disclaimer"));
   }
 
