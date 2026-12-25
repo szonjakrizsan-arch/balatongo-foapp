@@ -270,3 +270,5 @@
 }
 .view[data-route="home"] .action-button > span[data-i18n] { text-align: center; }
 .view[data-route="home"] .action-button::after { content: ""; }
+/* A csempe felirata saját sorba kerül az ikon alá, így hosszú szónál (Wasserstand) sem fut az "i" jel alá */
+.bm-tile .bm-k { flex-direction: column; align-items: flex-start; gap: 6px; letter-spacing: 0.08em; }
