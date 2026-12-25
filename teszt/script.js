@@ -2659,9 +2659,9 @@ window.translations = {
 
     // ===== FŐOLDAL / HERO =====
     "home.subtitle": "Fedezd fel a Balaton rejtett szépségeit",
-    "home.card.weather": "🌅 Időjárás",
-    "home.card.schedule": "🚢 Hajómenetrend",
-    "home.card.tours": "🚴 Túraútvonalak",
+    "home.card.weather": "Időjárás",
+    "home.card.schedule": "Hajómenetrend",
+    "home.card.tours": "Túraútvonalak",
 
     // ===== IDŐJÁRÁS OLDAL =====
     "weather.title": "Időjárás kereső",
@@ -3022,9 +3022,9 @@ window.translations = {
 "menu.legal.note": "Legal links open on a separate official website.",
 
     "home.subtitle": "Discover Lake Balaton’s hidden beauties",
-    "home.card.weather": "🌅 Weather",
-    "home.card.schedule": "🚢 Ferry timetable",
-    "home.card.tours": "🚴 Hiking & tours",
+    "home.card.weather": "Weather",
+    "home.card.schedule": "Ferry timetable",
+    "home.card.tours": "Hiking & tours",
     "weather.title": "Weather search",
     "weather.placeholder": "Where are we heading today?",
     "weather.go": "Let’s go! 🚲",
@@ -3377,9 +3377,9 @@ window.translations = {
 "menu.legal.note": "Rechtliche Links öffnen sich auf einer separaten offiziellen Website.",
 
     "home.subtitle": "Entdecke die versteckten Schönheiten des Balaton",
-    "home.card.weather": "🌅 Wetter",
-    "home.card.schedule": "🚢 Schiffsfahrplan",
-    "home.card.tours": "🚴 Touren & Ausflüge",
+    "home.card.weather": "Wetter",
+    "home.card.schedule": "Schiffsfahrplan",
+    "home.card.tours": "Touren & Ausflüge",
 
     "weather.title": "Wettersuche",
     "weather.placeholder": "Wohin wandern wir heute?",

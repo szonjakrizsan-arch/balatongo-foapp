@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#000000">
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="balaton-most.css?v=4">
+  <link rel="stylesheet" href="balaton-most.css?v=6">
 
   <!-- PapaParse (menetrend) -->
 
@@ -24,6 +24,91 @@
 </head>
 <body>
 <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:99999;background:#facc15;color:#111;font:600 12px system-ui;padding:4px 10px;border-radius:999px;pointer-events:none">TESZTVÁLTOZAT</div>
+<!-- BalatonGo üvegikonok (saját rajz) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+  <radialGradient id="gSun" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff8c4"/><stop offset=".45" stop-color="#ffc83d"/><stop offset="1" stop-color="#ff8a00"/></radialGradient>
+  <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0ff"/><stop offset="1" stop-color="#1565c0"/></linearGradient>
+  <linearGradient id="gHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb8a4"/><stop offset="1" stop-color="#3f7f6c"/></linearGradient>
+  <linearGradient id="gHill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e9c86"/><stop offset="1" stop-color="#2f6655"/></linearGradient>
+  <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe0a6"/><stop offset="1" stop-color="#3f9a55"/></linearGradient>
+  <linearGradient id="gSail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6ecff"/></linearGradient>
+  <linearGradient id="gHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe7f3"/></linearGradient>
+
+  <!-- Időjárás: nap a Badacsony fölött, tükröződés a vízen -->
+  <symbol id="v-weather" viewBox="0 0 48 48">
+    <circle cx="30" cy="17" r="8.5" fill="url(#gSun)"/>
+    <path d="M9.2 20.5a3.6 3.6 0 0 1 6.9-1.3 2.8 2.8 0 0 1 3.4 2.7 2.6 2.6 0 0 1-2.6 2.6H9.9a2.8 2.8 0 0 1-.7-4z" fill="#fff" opacity=".95"/>
+    <path d="M3 31.5c3.2-.4 5.6-4.6 9-6.4h11.5c3.4 1.8 5.8 6 9 6.4z" fill="url(#gHill)"/>
+    <path d="M28 31.5c3.6-2.6 7.6-3.8 11-3.6 2.6.2 4.6 1.6 6 3.6z" fill="url(#gHill2)"/>
+    <path d="M3 31.5h42V39a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="url(#gWater)"/>
+    <path d="M26.5 34.5h7M28 37.5h4" stroke="#ffd65a" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M6.5 40.5c1.8 0 1.8-1.1 3.6-1.1s1.8 1.1 3.6 1.1 1.8-1.1 3.6-1.1 1.8 1.1 3.6 1.1" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Hajó: balatoni sétahajó magyar zászlóval -->
+  <symbol id="v-ship" viewBox="0 0 48 48">
+    <path d="M3 35h42V39a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="url(#gWater)"/>
+    <path d="M6 29.5h36l-4.2 8.2H10.2z" fill="url(#gHull)"/>
+    <path d="M8.1 33.4h31.8l-.9 1.9H9.1z" fill="#1e88e5"/>
+    <rect x="12.5" y="22" width="21" height="7.5" rx="2" fill="#eaf4ff"/>
+    <circle cx="16.5" cy="25.8" r="1.4" fill="#1e88e5"/><circle cx="21" cy="25.8" r="1.4" fill="#1e88e5"/><circle cx="25.5" cy="25.8" r="1.4" fill="#1e88e5"/><circle cx="30" cy="25.8" r="1.4" fill="#1e88e5"/>
+    <rect x="18" y="16.5" width="11" height="5.5" rx="1.6" fill="#ffffff"/>
+    <rect x="23" y="10.5" width="4.2" height="6" rx="1" fill="#ff7043"/>
+    <rect x="23" y="10.5" width="4.2" height="1.8" rx=".8" fill="#37474f"/>
+    <path d="M13.5 22V11.5" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+    <rect x="13.9" y="11.5" width="6" height="1.6" fill="#e53935"/><rect x="13.9" y="13.1" width="6" height="1.6" fill="#ffffff"/><rect x="13.9" y="14.7" width="6" height="1.6" fill="#43a047"/>
+    <path d="M6.5 41.5c1.8 0 1.8-1.1 3.6-1.1s1.8 1.1 3.6 1.1 1.8-1.1 3.6-1.1 1.8 1.1 3.6 1.1 1.8-1.1 3.6-1.1 1.8 1.1 3.6 1.1" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Túra: kanyargó ösvény a tihanyi apátsághoz -->
+  <symbol id="v-route" viewBox="0 0 48 48">
+    <path d="M3 33c6-7 13-9 20-5 5-8 13-10 22-4v15a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="url(#gGreen)"/>
+    <path d="M3 39c7-4 15-5 22-2 7 3 13 2 20-1v3a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="url(#gHill2)" opacity=".75"/>
+    <rect x="31" y="17" width="11" height="6.5" rx=".6" fill="#fff6e8"/>
+    <rect x="32" y="10.5" width="3.2" height="9" fill="#fffdf8"/><rect x="37.8" y="10.5" width="3.2" height="9" fill="#fffdf8"/>
+    <path d="M31.6 10.8l2-5.3 2 5.3z M37.4 10.8l2-5.3 2 5.3z" fill="#5d8f7a"/>
+    <path d="M34.2 23.5v-3a1.7 1.7 0 0 1 3.4 0v3z" fill="#8d6e63"/>
+    <path d="M7 44c5-1.5 5.5-5 10-6s6.5-4 10-6.5 4-5 5.5-7.5" stroke="#fff" stroke-width="2" stroke-dasharray="2.6 2.8" fill="none" stroke-linecap="round"/>
+    <circle cx="11" cy="24" r="3.6" fill="#2f7d4a"/><rect x="10.4" y="26.5" width="1.2" height="3" fill="#6d4c41"/>
+    <circle cx="17" cy="21.5" r="2.8" fill="#3c9156"/><rect x="16.5" y="23.5" width="1" height="2.5" fill="#6d4c41"/>
+  </symbol>
+
+  <!-- Vízhőfok: hőmérő a vízben -->
+  <symbol id="v-temp" viewBox="0 0 48 48">
+    <path d="M3 33c2.5 0 2.5-1.6 5-1.6s2.5 1.6 5 1.6 2.5-1.6 5-1.6 2.5 1.6 5 1.6 2.5-1.6 5-1.6 2.5 1.6 5 1.6 2.5-1.6 5-1.6 2.5 1.6 5 1.6V39a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="url(#gWater)" opacity=".9"/>
+    <rect x="19.5" y="4.5" width="9" height="28" rx="4.5" fill="#ffffff"/>
+    <circle cx="24" cy="34" r="8" fill="#ffffff"/>
+    <rect x="22.2" y="12" width="3.6" height="22" rx="1.8" fill="url(#gWater)"/>
+    <circle cx="24" cy="34" r="5.2" fill="url(#gWater)"/>
+    <path d="M28.5 9.5h3M28.5 14h2M28.5 18.5h3M28.5 23h2" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="22.4" cy="32.4" r="1.4" fill="#fff" opacity=".7"/>
+  </symbol>
+
+  <!-- Vízszint: piros-fehér vízmérce, a víz szintjével -->
+  <symbol id="v-gauge" viewBox="0 0 48 48">
+    <rect x="18" y="4" width="8" height="40" rx="1.5" fill="#ffffff"/>
+    <rect x="18" y="7" width="8" height="4" fill="#e53935"/><rect x="18" y="15" width="8" height="4" fill="#e53935"/><rect x="18" y="23" width="8" height="4" fill="#e53935"/><rect x="18" y="31" width="8" height="4" fill="#e53935"/>
+    <path d="M26 7h4M26 11h2.5M26 15h4M26 19h2.5M26 23h4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M3 28c2.5 0 2.5-1.6 5-1.6s2.5 1.6 5 1.6 2.5-1.6 5-1.6 2.5 1.6 5 1.6 2.5-1.6 5-1.6 2.5 1.6 5 1.6 2.5-1.6 5-1.6 2.5 1.6 5 1.6V39a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="url(#gWater)" opacity=".82"/>
+    <path d="M6 34c1.8 0 1.8-1.1 3.6-1.1s1.8 1.1 3.6 1.1" stroke="#fff" stroke-opacity=".8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M32 38c1.8 0 1.8-1.1 3.6-1.1s1.8 1.1 3.6 1.1" stroke="#fff" stroke-opacity=".8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Balaton most: vitorlás a hullámokon -->
+  <symbol id="v-sail" viewBox="0 0 48 48">
+    <circle cx="37" cy="12" r="5" fill="url(#gSun)"/>
+    <path d="M3 34h42V39a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="url(#gWater)"/>
+    <path d="M24.5 7.5 L36.5 30.5 H24.5z" fill="url(#gSail)"/>
+    <path d="M22.8 11 L13 30.5 H22.8z" fill="#69c5ff"/>
+    <path d="M23.7 6.5V31" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M11.5 32h25l-3.2 4.6H14.7z" fill="#ffffff"/>
+    <path d="M12.4 33.4h23.2" stroke="#e53935" stroke-width="1.2"/>
+    <path d="M6.5 41.5c1.8 0 1.8-1.1 3.6-1.1s1.8 1.1 3.6 1.1 1.8-1.1 3.6-1.1 1.8 1.1 3.6 1.1 1.8-1.1 3.6-1.1 1.8 1.1 3.6 1.1" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </symbol>
+</defs>
+</svg>
+
 
   <div id="app">
     <!-- FELSŐ SÁV -->
@@ -57,24 +142,27 @@
           <button
             class="action-button act-weather"
             onclick="router.navigate('weather')"
-            data-i18n="home.card.weather"
           >
+            <span class="bg-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#v-weather"/></svg></span>
+            <span data-i18n="home.card.weather"></span>
           </button>
 
           <!-- ✨ Többnyelvű Hajómenetrend -->
           <button
             class="action-button act-ferry"
             onclick="router.navigate('schedule')"
-            data-i18n="home.card.schedule"
           >
+            <span class="bg-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#v-ship"/></svg></span>
+            <span data-i18n="home.card.schedule"></span>
           </button>
 
           <!-- ✨ Többnyelvű Túraútvonalak -->
           <button
             class="action-button act-hike"
             onclick="router.navigate('tours')"
-            data-i18n="home.card.tours"
           >
+            <span class="bg-ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#v-route"/></svg></span>
+            <span data-i18n="home.card.tours"></span>
           </button>
         </div>
       </div>
@@ -82,9 +170,7 @@
       <!-- ✨ BALATON MOST – viharjelzés, víz, vízszint (balaton-most.js) -->
       <section class="bm-glass" id="bmGlass" aria-labelledby="bmTitle">
         <button class="bm-bar" id="bmBar" aria-expanded="false" aria-controls="bmBody">
-          <span class="bm-wave" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" opacity=".6"/></svg>
-          </span>
+          <span class="bg-ic bg-ic-44" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#v-sail"/></svg></span>
           <span class="bm-txt">
             <span class="bm-top"><span class="bm-title" id="bmTitle">Balaton most</span><span class="bm-upd" id="bmUpd"></span></span>
             <span class="bm-stat"><span class="bm-dot" id="bmDot"></span><span id="bmStat"></span></span>
@@ -98,13 +184,13 @@
           <div class="bm-tiles">
             <button class="bm-tile bm-water" id="bmWater">
               <span class="bm-i" aria-hidden="true">i</span>
-              <div class="bm-k" id="bmWaterK"></div>
+              <div class="bm-k"><span class="bg-ic bg-ic-26" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#v-temp"/></svg></span><span id="bmWaterK"></span></div>
               <div class="bm-v" id="bmWaterV">–</div>
               <div class="bm-s" id="bmWaterS"></div>
             </button>
             <button class="bm-tile bm-level" id="bmLevel">
               <span class="bm-i" aria-hidden="true">i</span>
-              <div class="bm-k" id="bmLevelK"></div>
+              <div class="bm-k"><span class="bg-ic bg-ic-26" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#v-gauge"/></svg></span><span id="bmLevelK"></span></div>
               <div class="bm-v" id="bmLevelV">–</div>
               <div class="bm-s" id="bmLevelS"></div>
             </button>
@@ -1604,8 +1690,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <!-- JS KÖNYVTÁRAK A MENÜHÖZ / EMAILHEZ -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="script.js"></script>
-<script src="balaton-most.js?v=4"></script>
+<script src="script.js?v=6"></script>
+<script src="balaton-most.js?v=6"></script>
 
     
   </body>
