@@ -21,7 +21,7 @@
   --bm-orange: #ff9800;
   --bm-red: #ff5a4e;
   --bm-green: #4caf50;
-  --bm-muted: rgba(249, 250, 251, 0.78);
+  --bm-muted: #cbd5e1;
   position: relative;
   width: 100%;
   border-radius: 18px;
@@ -30,8 +30,8 @@
   text-align: left;
   /* sötét alapréteg (mint a fölötte lévő kártya) + finom üvegfény */
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.06)),
-    rgba(0, 0, 0, 0.45);
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.03)),
+    rgba(10, 22, 40, 0.88);
   backdrop-filter: blur(16px) saturate(130%);
   -webkit-backdrop-filter: blur(16px) saturate(130%);
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -42,7 +42,7 @@
   content: "";
   position: absolute;
   inset: -40% 40% 55% -20%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.12), transparent);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.07), transparent);
   pointer-events: none;
 }
 .bm-glass.bm-l1 { border-color: rgba(255, 152, 0, 0.8); }
@@ -164,7 +164,7 @@
 }
 .bm-water .bm-v { color: #9fd3ff; }
 .bm-level .bm-v { color: #bfe8c1; }
-.bm-src { margin-top: 12px; font-size: 11px; line-height: 1.5; color: rgba(249, 250, 251, 0.75); }
+.bm-src { margin-top: 12px; font-size: 11px; line-height: 1.5; color: #cbd5e1; }
 
 /* Alulról felcsúszó magyarázó lap */
 .bm-sheet-bg {
