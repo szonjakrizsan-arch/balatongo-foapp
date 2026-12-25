@@ -162,8 +162,8 @@
   place-items: center;
   color: var(--bm-muted);
 }
-.bm-water .bm-v { color: #9fd3ff; }
-.bm-level .bm-v { color: #bfe8c1; }
+.bm-water .bm-v { color: #69c5ff; }
+.bm-level .bm-v { color: #83e2be; }
 .bm-src { margin-top: 12px; font-size: 11px; line-height: 1.5; color: #cbd5e1; }
 
 /* Alulról felcsúszó magyarázó lap */
