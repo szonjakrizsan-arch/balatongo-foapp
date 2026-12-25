@@ -3023,7 +3023,7 @@ window.translations = {
 
     "home.subtitle": "Discover Lake Balaton’s hidden beauties",
     "home.card.weather": "Weather",
-    "home.card.schedule": "Ferry timetable",
+    "home.card.schedule": "Boat timetable",
     "home.card.tours": "Hiking & tours",
     "weather.title": "Weather search",
     "weather.placeholder": "Where are we heading today?",
@@ -3379,7 +3379,7 @@ window.translations = {
     "home.subtitle": "Entdecke die versteckten Schönheiten des Balaton",
     "home.card.weather": "Wetter",
     "home.card.schedule": "Schiffsfahrplan",
-    "home.card.tours": "Touren & Ausflüge",
+    "home.card.tours": "Touren & Wanderwege",
 
     "weather.title": "Wettersuche",
     "weather.placeholder": "Wohin wandern wir heute?",

@@ -23,7 +23,6 @@
       "bm.west": "Nyugati medence",
       "bm.central": "Középső medence",
       "bm.east": "Keleti medence",
-      "bm.and": " és ",
       "bm.note.off": "A balatoni viharjelző szolgálat április 1. és október 31. között működik.",
       "bm.note0": "12 m/s alatti széllökések várhatók.",
       "bm.note1": "I. fok: 12–16,9 m/s közötti széllökések várhatók.",
@@ -57,7 +56,6 @@
       "bm.west": "Western basin",
       "bm.central": "Central basin",
       "bm.east": "Eastern basin",
-      "bm.and": " and ",
       "bm.note.off": "The Lake Balaton storm warning service operates from 1 April to 31 October.",
       "bm.note0": "Wind gusts below 12 m/s expected.",
       "bm.note1": "Level 1: wind gusts of 12–16.9 m/s expected.",
@@ -71,7 +69,7 @@
       "bm.src.water": "Water and water level",
       "bm.disclaimer": "The official warning is given by the shore warning lights and met.hu. For information only.",
       "bm.sheet.water.t": "Water temperature",
-      "bm.sheet.water.p": "The surface water temperature of Lake Balaton is currently measured only at Siófok, once each morning. Elsewhere on the lake – especially along the shallower southern shore – the water may differ.",
+      "bm.sheet.water.p": "The surface water temperature of Lake Balaton is currently measured only at Siófok, once each morning. Elsewhere on the lake – especially along the shallower southern shore – the temperature may differ.",
       "bm.sheet.level.t": "Water level",
       "bm.sheet.level.p1": "This is not the depth of the water, just a gauge reading of the lake's level: the higher it is, the more water there is in the lake.",
       "bm.sheet.level.p2": "The summer upper limit is 120 cm.",
@@ -82,7 +80,7 @@
       "bm.title": "Balaton jetzt",
       "bm.off": "Sturmwarnung: außerhalb der Saison",
       "bm.off.upd": "ab 1. April",
-      "bm.none": "Keine Sturmwarnung in Kraft",
+      "bm.none": "Keine Sturmwarnung aktiv",
       "bm.na": "Daten derzeit nicht verfügbar",
       "bm.issued": "Ausgegeben",
       "bm.lvl1": "Stufe I",
@@ -91,7 +89,6 @@
       "bm.west": "Westliches Becken",
       "bm.central": "Mittleres Becken",
       "bm.east": "Östliches Becken",
-      "bm.and": " und ",
       "bm.note.off": "Der Sturmwarndienst am Balaton ist vom 1. April bis 31. Oktober in Betrieb.",
       "bm.note0": "Windböen unter 12 m/s erwartet.",
       "bm.note1": "Stufe I: Windböen von 12–16,9 m/s erwartet.",
@@ -105,7 +102,7 @@
       "bm.src.water": "Wasser und Wasserstand",
       "bm.disclaimer": "Maßgeblich sind die Warnleuchten am Ufer und met.hu. Nur zur Information.",
       "bm.sheet.water.t": "Wassertemperatur",
-      "bm.sheet.water.p": "Die Oberflächentemperatur des Balaton wird derzeit nur in Siófok gemessen, einmal täglich am Morgen. An anderen Stellen – vor allem am flacheren Südufer – kann das Wasser davon abweichen.",
+      "bm.sheet.water.p": "Die Oberflächentemperatur des Balaton wird derzeit nur in Siófok gemessen, einmal täglich am Morgen. An anderen Stellen – vor allem am flacheren Südufer – kann die Wassertemperatur davon abweichen.",
       "bm.sheet.level.t": "Wasserstand",
       "bm.sheet.level.p1": "Das ist nicht die Wassertiefe, sondern ein Pegelwert für den Seespiegel: je höher, desto mehr Wasser ist im See.",
       "bm.sheet.level.p2": "Die sommerliche Obergrenze liegt bei 120 cm.",
@@ -149,6 +146,20 @@
 
   var MEDENCE = [["nyugati", "bm.west"], ["kozepso", "bm.central"], ["keleti", "bm.east"]];
 
+  // Több érintett medence rövid megnevezése, pl. "Középső és keleti medence"
+  var MELLEKNEV = {
+    hu: { nyugati: "nyugati", kozepso: "középső", keleti: "keleti", egy: "medence", tobb: "medence", mind: "Mindhárom medence", es: " és " },
+    en: { nyugati: "western", kozepso: "central", keleti: "eastern", egy: "basin", tobb: "basins", mind: "All three basins", es: " and " },
+    de: { nyugati: "westliches", kozepso: "mittleres", keleti: "östliches", egy: "Becken", tobb: "Becken", mind: "Alle drei Becken", es: " und " }
+  };
+  function medenceNevek(lista) {
+    if (lista.length === 1) return tx(lista[0][1]);
+    var d = MELLEKNEV[nyelv()];
+    if (lista.length === 3) return d.mind;
+    var s = lista.map(function (b) { return d[b[0]]; }).join(d.es) + " " + d.tobb;
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
   var adat = null;
   try { adat = JSON.parse(localStorage.getItem(TAROLO_KULCS) || "null"); } catch (e) { adat = null; }
 
@@ -175,9 +186,8 @@
         stat = tx("bm.none");
         note = tx("bm.note0");
       } else {
-        var erintett = MEDENCE.filter(function (b) { return (m[b[0]] || 0) === szint; })
-          .map(function (b) { return tx(b[1]); });
-        stat = erintett.join(tx("bm.and")) + ": " + tx("bm.lvl" + szint);
+        var erintett = MEDENCE.filter(function (b) { return (m[b[0]] || 0) === szint; });
+        stat = medenceNevek(erintett) + ": " + tx("bm.lvl" + szint);
         note = tx("bm.note" + szint);
       }
       basinHtml = MEDENCE.map(function (b) {
