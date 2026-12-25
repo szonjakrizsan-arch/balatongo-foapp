@@ -260,3 +260,13 @@
 .bg-ic-26 svg { width: 21px; height: 21px; }
 .bm-tile .bm-k { display: flex; align-items: center; gap: 8px; }
 .bm-tile { display: flex; flex-direction: column; justify-content: flex-start; }
+/* Ikonok egy oszlopban a gombok bal oldalán, felirat középen */
+.view[data-route="home"] .action-button {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0.6rem 0.9rem;
+}
+.view[data-route="home"] .action-button > span[data-i18n] { text-align: center; }
+.view[data-route="home"] .action-button::after { content: ""; }
