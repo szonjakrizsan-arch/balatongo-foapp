@@ -280,3 +280,6 @@
 /* Időjárás-ikonok */
 .wx-ic{width:1.9em;height:1.9em;vertical-align:middle;margin:-.3em .15em -.25em 0}
 .forecast-now .wx-ic{width:2.6em;height:2.6em}
+/* Túrák nagy kártyái – betűk az ikonhoz igazítva */
+.view[data-route="tours"] .home-card h3{font-size:1.3rem;font-weight:800;letter-spacing:.01em;margin:4px 0 6px;color:#0b1a2e}
+.view[data-route="tours"] .home-card p{font-size:1rem;line-height:1.4;margin:0;color:#475569}
