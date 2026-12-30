@@ -929,13 +929,9 @@ function getTempClass(temp) {
 
 function getWeatherIcon(main) {
   const m = (main || "").toLowerCase();
-  if (m === "clear") return "☀️";
-  if (m === "clouds") return "☁️";
-  if (m === "rain") return "🌧️";
-  if (m === "drizzle") return "🌦️";
-  if (m === "snow") return "❄️";
-  if (m === "thunderstorm") return "⛈️";
-  return "🌡️";
+  const ids = { clear: "w-clear", clouds: "w-clouds", rain: "w-rain", drizzle: "w-drizzle", snow: "w-snow", thunderstorm: "w-storm" };
+  const id = ids[m] || "w-temp";
+  return `<svg class="wx-ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#${id}"/></svg>`;
 }
 
 // Szélirány fokból – nyelvfüggő égtáj rövidítések
