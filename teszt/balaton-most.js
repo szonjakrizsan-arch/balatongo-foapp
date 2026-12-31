@@ -65,6 +65,10 @@
       "wx.src.hm": "Parti mérések",
       "wx.src.ovf": "Vízállás",
       "wx.harbour": "kikötő",
+      "wx.tab.fc": "Előrejelzés",
+      "wx.tab.m": "Mért adatok",
+      "wx.measured": "mérve",
+      "wx.gust.l": "széllökés",
       "bm.close": "Bezárás"
     },
     en: {
@@ -122,6 +126,10 @@
       "wx.src.hm": "Shore measurements",
       "wx.src.ovf": "Water level",
       "wx.harbour": "harbour",
+      "wx.tab.fc": "Forecast",
+      "wx.tab.m": "Measured data",
+      "wx.measured": "measured",
+      "wx.gust.l": "gusts",
       "bm.close": "Close"
     },
     de: {
@@ -179,6 +187,10 @@
       "wx.src.hm": "Messwerte am Ufer",
       "wx.src.ovf": "Wasserstand",
       "wx.harbour": "Hafen",
+      "wx.tab.fc": "Vorhersage",
+      "wx.tab.m": "Messwerte",
+      "wx.measured": "gemessen",
+      "wx.gust.l": "Böen",
       "bm.close": "Schließen"
     }
   };
@@ -298,6 +310,7 @@
       esc(tx("bm.disclaimer"));
 
     partiRender();
+    fulBeallit(wxFul);
   }
 
   // Vízhőfok: a frissebb siófoki mérés (HungaroMet 10 perces vagy vízügyi napi)
@@ -376,7 +389,6 @@
     if (!box) return;
     if (idojarasLatszik()) helyKeres();
     var lista = allomasok();
-    box.hidden = false;
     if (!lista.length) {
       box.innerHTML = '<h3 class="wx-m-t">' + esc(tx("wx.title")) + '</h3><p class="wx-m-sub">' + esc(tx("wx.na")) + "</p>";
       return;
@@ -449,6 +461,34 @@
     var k = legkozelebbi(lat, lon, 8);
     return k ? k.a.nev : null;
   };
+  window.bmPartiSor = function (n) {
+    var a = null;
+    allomasok().forEach(function (x) { if (x.nev === n) a = x; });
+    if (!a) return null;
+    var wind = a.szel_kmh == null ? "" : szam(a.szel_kmh, 0) + " km/h" + (a.irany_fok != null ? " " + iranyNev(a.irany_fok) : "") +
+      (a.lokes_kmh != null ? ", " + tx("wx.gust.l") + ": " + szam(a.lokes_kmh, 0) + " km/h" : "");
+    return {
+      temp: a.leg_c, tempTxt: a.leg_c == null ? "" : szam(a.leg_c, 1) + " °C",
+      wind: wind,
+      tag: esc(tx("wx.measured") + ": " + nev(a.nev))
+    };
+  };
+
+  // ----- Fülek az Időjárás oldalon: Előrejelzés / Mért adatok -----
+  var wxFul = "fc";
+  function fulBeallit(f) {
+    wxFul = f;
+    var m = document.getElementById("wxMeasured"), fc = document.getElementById("wxFc");
+    var t1 = document.getElementById("wxTabFc"), t2 = document.getElementById("wxTabM");
+    if (!m || !fc || !t1) return;
+    m.hidden = f !== "m";
+    fc.hidden = f === "m";
+    t1.classList.toggle("on", f === "fc"); t2.classList.toggle("on", f === "m");
+    t1.setAttribute("aria-selected", f === "fc"); t2.setAttribute("aria-selected", f === "m");
+    t1.textContent = tx("wx.tab.fc"); t2.textContent = tx("wx.tab.m");
+  }
+  window.bmFul = fulBeallit;
+
   window.bmPartiKiemel = function (n) {
     kezi = n;
     partiRender();
@@ -489,8 +529,14 @@
     document.getElementById("bmWater").addEventListener("click", function () { lap("water"); });
     document.getElementById("bmLevel").addEventListener("click", function () { lap("level"); });
     document.getElementById("bmMore").addEventListener("click", function () {
+      wxFul = "m";
       if (window.router && typeof window.router.navigate === "function") window.router.navigate("weather");
       else location.hash = "#/weather";
+      setTimeout(function () {
+        // minden görgethető szülőt a tetejére tekerünk, hogy a fülek látszódjanak
+        for (var el = document.querySelector("#weatherView .wx-tabs"); el; el = el.parentElement) el.scrollTop = 0;
+        window.scrollTo(0, 0);
+      }, 60);
     });
     document.getElementById("bmSheetX").addEventListener("click", lapZar);
     document.getElementById("bmSheetBg").addEventListener("click", lapZar);
@@ -498,7 +544,13 @@
     // Nyelvváltáskor az app hashchange eseményt küld – ilyenkor újrarajzolunk
     window.addEventListener("hashchange", render);
     window.addEventListener("popstate", render);
-    window.addEventListener("routechange", render);
+    window.addEventListener("routechange", function (e) {
+      var r = e.detail && e.detail.route;
+      if (r !== "weather") wxFul = "fc"; // máshonnan érkezve mindig az előrejelzés nyílik
+      render();
+    });
+    document.getElementById("wxTabFc").addEventListener("click", function () { fulBeallit("fc"); });
+    document.getElementById("wxTabM").addEventListener("click", function () { fulBeallit("m"); partiRender(); });
     render();
     betolt();
     setInterval(betolt, FRISSITES_MS);

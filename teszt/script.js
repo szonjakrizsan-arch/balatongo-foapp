@@ -1031,6 +1031,19 @@ if (window.router && typeof window.router.setBg === "function") {
       window.bmPartiKiemel(partiAllomas);
     }
 
+    if (partiAllomas && typeof window.bmPartiSor === "function") {
+      const sor = window.bmPartiSor(partiAllomas);
+      if (sor) {
+        const nowDescP = t(`weather.desc.${nowMain}`) || currentData?.weather?.[0]?.description || "";
+        html += `
+      <div class="forecast-item forecast-now">
+        <p>${t("weather.now_title")}</p>
+        ${getWeatherIcon(nowMain)} ${sor.temp != null ? `<span class="${getTempClass(Math.round(sor.temp))}">${sor.tempTxt}</span>, ` : ""}${nowDescP}${sor.wind ? `, ${t("weather.label.wind")}: ${sor.wind}` : ""}
+        <span class="wx-tag">${sor.tag}</span>
+      </div>`;
+      }
+    }
+
     if (!partiAllomas && currentData && currentData.main) {
       const nowTemp = Math.round(currentData.main.temp);
       const nowFeels = Math.round(currentData.main.feels_like);
