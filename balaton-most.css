@@ -283,3 +283,40 @@
 /* Túrák nagy kártyái – betűk az ikonhoz igazítva */
 .view[data-route="tours"] .home-card h3{font-size:1.3rem;font-weight:800;letter-spacing:.01em;margin:4px 0 6px;color:#0b1a2e}
 .view[data-route="tours"] .home-card p{font-size:1rem;line-height:1.4;margin:0;color:#475569}
+
+/* ===== "Mért adatok a parton" gomb a dobozban ===== */
+.bm-more{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:left}
+.bm-more span:last-child{font-size:20px;line-height:1}
+
+/* ===== Időjárás oldal: mért parti adatok ===== */
+.wx-m{background:rgba(10,22,40,.88);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:16px;margin:0 0 16px;color:#f1f5f9;text-align:left}
+.wx-m-t{margin:0 0 2px;font-size:1.2rem;color:#fff}
+.wx-m-sub{margin:0 0 12px;font-size:13px;color:#cbd5e1}
+.wx-near{background:rgba(105,197,255,.12);border:1px solid rgba(105,197,255,.45);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.wx-near-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.wx-near-h b{font-size:16px;display:block}
+.wx-near-h small{font-size:12.5px;color:#cbd5e1}
+.wx-sw{position:relative;flex:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;white-space:nowrap}
+.wx-sw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.wx-g{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;font-size:15px}
+.wx-g span{display:block;color:#cbd5e1;font-size:12px}
+.wx-wd{width:20px;height:20px;vertical-align:-4px;margin-right:4px;color:#69c5ff}
+.wx-st{width:100%;border-collapse:collapse;font-size:14px}
+.wx-st th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;font-weight:600;text-align:right;padding:6px 3px}
+.wx-st td{padding:9px 3px;border-top:1px solid rgba(255,255,255,.1);text-align:right;white-space:nowrap}
+.wx-st th:first-child,.wx-st td:first-child{text-align:left;white-space:normal}
+.wx-st .wx-t{color:#ffd27a}
+.wx-na{color:#64748b}
+.wx-lvl{margin:12px 0 0;font-size:13.5px;color:#cbd5e1;line-height:1.6}
+.wx-lvl b{color:#83e2be}
+.wx-lvl small{font-size:12px;color:#94a3b8}
+.wx-src{margin:10px 0 0;font-size:11.5px;color:#94a3b8;line-height:1.5}
+#bmLevelS{white-space:pre-line}
+.wx-near-h>div{min-width:0}
+.wx-near-h small{display:block;white-space:nowrap}
+
+/* ===== Időjárás oldal: fülek ===== */
+.wx-tabs{display:flex;gap:4px;background:rgba(10,22,40,.55);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px;margin:0 auto 16px;max-width:420px}
+.wx-tab{flex:1;border:0;background:transparent;color:#e2e8f0;font:inherit;font-size:15px;font-weight:600;padding:9px 10px;border-radius:999px;cursor:pointer}
+.wx-tab.on{background:#fff;color:#0b1a2e;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.wx-tag{display:inline-block;font-size:12px;background:rgba(105,197,255,.16);border:1px solid rgba(105,197,255,.45);color:#cfeaff;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;white-space:nowrap}
