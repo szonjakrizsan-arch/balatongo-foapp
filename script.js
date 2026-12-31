@@ -1019,9 +1019,15 @@ if (window.router && typeof window.router.setBg === "function") {
       return main === "thunderstorm" || desc.includes("zivatar");
     });
 
-    let html = `<h3>${data.city.name}</h3>`;
+    // ---- Új kinézet: "Most" kártya + órasávok soronként (a Mért adatok fül stílusában) ----
+    const nyil = (deg) =>
+      deg == null ? "" :
+      `<svg class="wx-wd" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${(Number(deg) + 180) % 360}deg)"><path d="M12 3l5 14-5-3-5 3z" fill="currentColor"/></svg>`;
+    const kmh = (ms) => Math.round(Number(ms || 0) * 3.6);
 
-    // Parti településnél a "Most" értéket a mért parti állomás adja (fent, kiemelve)
+    let html = `<div class="fx-city"><h3>${data.city.name}</h3></div>`;
+
+    // Parti településnél a "Most" értéket a mért parti állomás adja
     const coord = data.city && data.city.coord;
     const partiAllomas =
       coord && typeof window.bmPartiKozel === "function"
@@ -1030,71 +1036,73 @@ if (window.router && typeof window.router.setBg === "function") {
     if (partiAllomas && typeof window.bmPartiKiemel === "function") {
       window.bmPartiKiemel(partiAllomas);
     }
+    const sor = partiAllomas && typeof window.bmPartiSor === "function" ? window.bmPartiSor(partiAllomas) : null;
 
-    if (partiAllomas && typeof window.bmPartiSor === "function") {
-      const sor = window.bmPartiSor(partiAllomas);
-      if (sor) {
-        const nowDescP = t(`weather.desc.${nowMain}`) || currentData?.weather?.[0]?.description || "";
-        html += `
-      <div class="forecast-item forecast-now">
-        <p>${t("weather.now_title")}</p>
-        ${getWeatherIcon(nowMain)} ${sor.temp != null ? `<span class="${getTempClass(Math.round(sor.temp))}">${sor.tempTxt}</span>, ` : (currentData && currentData.main ? `<span class="${getTempClass(Math.round(currentData.main.temp))}">${Math.round(currentData.main.temp)} °C</span>, ` : "")}${nowDescP}${sor.wind ? `, ${t("weather.label.wind")}: ${sor.wind}` : ""}
-        <span class="wx-tag">${sor.tag}</span>
-      </div>`;
+    const nowDesc = t(`weather.desc.${nowMain}`) || currentData?.weather?.[0]?.description || "";
+    let nowTemp = null, nowTempTxt = "", nowWind = "", nowExtra = "", nowTag = "";
+    if (sor) {
+      if (sor.temp != null) { nowTemp = sor.temp; nowTempTxt = sor.tempTxt; }
+      nowWind = sor.windHtml || "";
+      nowTag = `<span class="wx-tag">${sor.tag}</span>`;
+    }
+    if (nowTemp == null && currentData && currentData.main) {
+      nowTemp = Math.round(currentData.main.temp);
+      nowTempTxt = `${nowTemp} °C`;
+    }
+    if (!sor && currentData) {
+      const w = currentData.wind;
+      if (w && w.speed != null) {
+        nowWind = `${nyil(w.deg)}${kmh(w.speed)} km/h ${degToDir(w.deg) || ""}` +
+          (w.gust != null ? ` · <span class="fx-nw">${t("weather.label.gust_l")} ${kmh(w.gust)} km/h</span>` : "");
+      }
+      if (currentData.main && currentData.main.feels_like != null) {
+        nowExtra = `${t("weather.label.feels_like")}: ${Math.round(currentData.main.feels_like)} °C`;
       }
     }
-
-    if (!partiAllomas && currentData && currentData.main) {
-      const nowTemp = Math.round(currentData.main.temp);
-      const nowFeels = Math.round(currentData.main.feels_like);
-      const nowDesc =
-        t(`weather.desc.${nowMain}`) ||
-        currentData.weather?.[0]?.description ||
-        "";
-      const nowIcon = getWeatherIcon(nowMain);
+    if (nowTempTxt) {
       html += `
-      <div class="forecast-item forecast-now">
-        <p>${t("weather.now_title")}</p>
-        ${nowIcon} <span class="${getTempClass(nowTemp)}">${nowTemp} °C</span>,
-        ${nowDesc}, ${t("weather.label.feels_like")}: ${nowFeels} °C
+      <div class="fx-now">
+        ${getWeatherIcon(nowMain)}
+        <div>
+          <div class="fx-now-t"><span class="fx-now-l">${t("weather.now_short")}</span> <span class="${getTempClass(Math.round(nowTemp))}">${nowTempTxt}</span></div>
+          <div class="fx-now-d">${nowDesc}${nowExtra ? ` · ${nowExtra}` : ""}</div>
+          ${nowWind ? `<div class="fx-now-w">${nowWind}</div>` : ""}
+          ${nowTag}
+        </div>
+      </div>`;
+    }
+
+    html += `<div class="fx-lbl">${t("weather.next_hours_short")}</div>`;
+
+    const limit = Math.min(3, data.list.length);
+    for (let i = 0; i < limit; i++) {
+      const fc = data.list[i];
+      const localTime = new Date((fc.dt + (data.city?.timezone || 0)) * 1000);
+      const hh = String(localTime.getUTCHours()).padStart(2, "0");
+      const mm = String(localTime.getUTCMinutes()).padStart(2, "0");
+      const temp = Math.round(fc.main.temp);
+      const main = (fc.weather?.[0]?.main || "").toLowerCase();
+      const desc = t(`weather.desc.${main}`) || (fc.weather?.[0]?.description || "");
+      const pop = Math.round((fc.pop || 0) * 100);
+      const w = fc.wind || {};
+      const sp = kmh(w.speed);
+      const erős = sp >= 40 ? " fx-strong" : "";
+      html += `
+      <div class="fx-row">
+        ${getWeatherIcon(main)}
+        <div class="fx-h">${hh}:${mm}</div>
+        <div class="fx-m">
+          <div class="fx-d">${desc}</div>
+          <div class="fx-s"><span class="fx-wind${erős}">${nyil(w.deg)}${sp} km/h ${degToDir(w.deg) || ""}</span> · <span class="fx-rain">${t("weather.label.precip")} ${pop}%</span></div>
+        </div>
+        <div class="fx-t ${getTempClass(temp)}">${temp} °C</div>
       </div>`;
     }
 
     if (hasStorm) {
-      html += `
-      <p class="alert-storm">
-        ${t("weather.storm_warning")}
-      </p>`;
+      html += `<p class="alert-storm fx-alert">${t("weather.storm_warning")}</p>`;
     }
 
-    html += `<p>${t("weather.next_hours_title")}</p>`;
-
-    const limit = Math.min(3, data.list.length);
-for (let i = 0; i < limit; i++) {
-  const fc = data.list[i];
-  const localTime = new Date((fc.dt + (data.city?.timezone || 0)) * 1000);
-  const hh = String(localTime.getUTCHours()).padStart(2, "0");
-  const mm = String(localTime.getUTCMinutes()).padStart(2, "0");
-  const time = `${hh}:${mm}`;
-  const temp = Math.round(fc.main.temp);
-
-  // ⬇️ EZ A LÉNYEG: ne az API description-t használjuk
-  const main = (fc.weather?.[0]?.main || "").toLowerCase();
-  const desc = t(`weather.desc.${main}`) || (fc.weather?.[0]?.description || "");
-
-  const pop = Math.round((fc.pop || 0) * 100);
-  const icon = getWeatherIcon(main);
-  const wind = formatWind(fc);
-
-  html += `
-  <div class="forecast-item">
-    ${icon} <strong>${time}</strong> –
-    <span class="${getTempClass(temp)}">${temp} °C</span>,
-    ${desc}
-    ${wind ? `, ${t("weather.label.wind")}: ${wind}` : ""}
-    , ${t("weather.label.rain_chance")}: ${pop}%
-  </div>`;
-}
     if (result) result.innerHTML = html;
   } catch (e) {
     console.error(e);
@@ -2685,7 +2693,7 @@ window.translations = {
     // ===== IDŐJÁRÁS OLDAL =====
     "weather.title": "Időjárás kereső",
     "weather.placeholder": "Merre kirándulunk ma?",
-    "weather.go": "Induljunk! 🚲",
+    "weather.go": "Induljunk!",
     "weather.start": "Írd be a város nevét!",
         "weather.back": "← Vissza",
 
@@ -2702,6 +2710,10 @@ window.translations = {
       "⛈️ Figyelem, a következő órákban zivatar előfordulhat. Indulás előtt nézd meg az aktuális riasztásokat!",
     "weather.label.wind": "Szél",
     "weather.label.rain_chance": "Eső esélye",
+    "weather.label.precip": "csapadék",
+    "weather.label.gust_l": "széllökés",
+    "weather.next_hours_short": "Következő órák",
+    "weather.now_short": "Most",
 "weather.desc.clear": "tiszta égbolt",
 "weather.desc.clouds": "felhős",
 "weather.desc.rain": "eső",
@@ -3046,7 +3058,7 @@ window.translations = {
     "home.card.tours": "Hiking & tours",
     "weather.title": "Weather search",
     "weather.placeholder": "Where are we heading today?",
-    "weather.go": "Let’s go! 🚲",
+    "weather.go": "Let’s go!",
     "weather.start": "Type the city name!",
     "weather.back": "← Back",
 
@@ -3062,6 +3074,10 @@ window.translations = {
       "⛈️ Warning: thunderstorms possible in the next hours. Please check the latest alerts before you go!",
     "weather.label.wind": "Wind",
     "weather.label.rain_chance": "Rain chance",
+    "weather.label.precip": "precipitation",
+    "weather.label.gust_l": "gusts",
+    "weather.next_hours_short": "Next hours",
+    "weather.now_short": "Now",
 "weather.desc.clear": "clear sky",
 "weather.desc.clouds": "cloudy",
 "weather.desc.rain": "rain",
@@ -3402,7 +3418,7 @@ window.translations = {
 
     "weather.title": "Wettersuche",
     "weather.placeholder": "Wohin wandern wir heute?",
-    "weather.go": "Los geht’s! 🚲",
+    "weather.go": "Los geht’s!",
     "weather.start": "Gib den Stadtnamen ein!",
     "weather.back": "← Zurück",
 
@@ -3418,6 +3434,10 @@ window.translations = {
       "⛈️ Achtung, in den nächsten Stunden kann es zu Gewittern kommen. Bitte prüfe vor der Abfahrt die aktuellen Warnungen!",
     "weather.label.wind": "Wind",
     "weather.label.rain_chance": "Regenwahrscheinlichkeit",
+    "weather.label.precip": "Niederschlag",
+    "weather.label.gust_l": "Böen",
+    "weather.next_hours_short": "Nächste Stunden",
+    "weather.now_short": "Jetzt",
 "weather.desc.clear": "klarer Himmel",
 "weather.desc.clouds": "bewölkt",
 "weather.desc.rain": "Regen",

@@ -320,3 +320,44 @@
 .wx-tab{flex:1;border:0;background:transparent;color:#e2e8f0;font:inherit;font-size:15px;font-weight:600;padding:9px 10px;border-radius:999px;cursor:pointer}
 .wx-tab.on{background:#fff;color:#0b1a2e;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .wx-tag{display:inline-block;font-size:12px;background:rgba(105,197,255,.16);border:1px solid rgba(105,197,255,.45);color:#cfeaff;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+
+/* ===== Doboz: csak viharjelzés + kiemelt gomb ===== */
+.bm-more{background:linear-gradient(135deg,#8fd3ff,#4fb3f5);border:0;color:#062038;box-shadow:0 6px 16px rgba(79,179,245,.35),inset 0 1px 0 rgba(255,255,255,.6);margin-top:14px;padding:13px 16px;font-size:16px}
+.bm-more span:last-child{font-size:22px}
+/* ===== Mért adatok: víz és vízállás a kiemelt kártyán ===== */
+.wx-g .wx-full{grid-column:1/-1}
+.wx-water{color:#69c5ff;font-weight:700}
+.wx-level{color:#83e2be;font-weight:700}
+.wx-chg{color:#cbd5e1;font-size:13px}
+.wx-i{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:4px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:transparent;color:#e2e8f0;font:600 11px/1 system-ui;padding:0;vertical-align:1px;cursor:pointer}
+
+/* ===== Előrejelzés fül – a Mért adatok stílusában ===== */
+#weatherView .fx-card{background:rgba(10,22,40,.88);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:16px;color:#f1f5f9;text-align:left}
+#weatherView .fx-card .form-row{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
+#weatherView .fx-card .input-lg{flex:1 1 auto;min-width:0;width:auto;margin:0;border-radius:14px;border:1px solid rgba(255,255,255,.25)!important;background:rgba(255,255,255,.95)!important;color:#0b1a2e!important;padding:12px 14px;font-size:16px}
+#weatherView .fx-card .btn-orange{flex:none;width:auto;margin:0;border-radius:14px;padding:0 16px;font-size:15px;font-weight:700;color:#1b1200!important;background:linear-gradient(135deg,#ffc061,#ff9800)!important;box-shadow:0 4px 12px rgba(255,152,0,.35)}
+#weatherView .fx-card .panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:0;margin-top:14px;border-radius:0}
+#weatherView .fx-card .placeholder{color:#cbd5e1}
+.fx-city h3{margin:2px 0 10px;font-size:20px;color:#fff}
+.fx-now{display:flex;gap:12px;align-items:center;background:rgba(105,197,255,.12);border:1px solid rgba(105,197,255,.45);border-radius:16px;padding:12px 14px}
+.fx-now .wx-ic{width:60px;height:60px;margin:0;flex:none}
+.fx-now-t{font-size:28px;font-weight:700;line-height:1.1}
+.fx-now-l{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;vertical-align:middle;margin-right:4px}
+.fx-now-d{color:#cbd5e1;font-size:14px;margin-top:4px}
+.fx-now-w{font-size:14px;margin-top:6px}
+.fx-now .wx-tag{margin:6px 0 0}
+.fx-lbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;font-weight:600;margin:16px 0 4px}
+.fx-row{display:grid;grid-template-columns:44px 50px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.1)}
+.fx-row .wx-ic{width:40px;height:40px;margin:0}
+.fx-h{font-weight:700;font-size:15px}
+.fx-d{font-size:14px}
+.fx-s{font-size:12.5px;color:#cbd5e1;margin-top:2px}
+.fx-rain{color:#69c5ff;white-space:nowrap}
+.fx-strong{color:#fbbf24;font-weight:700}
+.fx-t{font-size:19px;font-weight:700;text-align:right;white-space:nowrap}
+.fx-alert{display:flex;align-items:center;gap:8px;margin:12px 0 0!important}
+.fx-alert .wx-ic{width:26px;height:26px;margin:0}
+.fx-m{min-width:0}
+.fx-now-t span:last-child{white-space:nowrap}
+.fx-nw{white-space:nowrap}
+#weatherView .fx-alert{display:block;font-size:14px;font-weight:600;line-height:1.45;color:#fde68a}
