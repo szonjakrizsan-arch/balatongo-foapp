@@ -479,6 +479,9 @@
     return {
       temp: a.leg_c, tempTxt: a.leg_c == null ? "" : szam(a.leg_c, 1) + " °C",
       wind: wind,
+      windHtml: a.szel_kmh == null ? "" : (a.irany_fok != null ? nyil(a.irany_fok) : "") + szam(a.szel_kmh, 0) + " km/h" +
+        (a.irany_fok != null ? " " + iranyNev(a.irany_fok) : "") +
+        (a.lokes_kmh != null ? ' · <span class="fx-nw">' + tx("wx.gust.l") + " " + szam(a.lokes_kmh, 0) + " km/h</span>" : ""),
       tag: esc(tx(a.leg_c == null ? "wx.measured.wind" : "wx.measured") + ": " + nev(a.nev))
     };
   };
