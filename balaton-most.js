@@ -68,6 +68,7 @@
       "wx.tab.fc": "Előrejelzés",
       "wx.tab.m": "Mért adatok",
       "wx.measured": "mérve",
+      "wx.measured.wind": "szél mérve",
       "wx.gust.l": "széllökés",
       "bm.close": "Bezárás"
     },
@@ -129,6 +130,7 @@
       "wx.tab.fc": "Forecast",
       "wx.tab.m": "Measured data",
       "wx.measured": "measured",
+      "wx.measured.wind": "wind measured",
       "wx.gust.l": "gusts",
       "bm.close": "Close"
     },
@@ -190,6 +192,7 @@
       "wx.tab.fc": "Vorhersage",
       "wx.tab.m": "Messwerte",
       "wx.measured": "gemessen",
+      "wx.measured.wind": "Wind gemessen",
       "wx.gust.l": "Böen",
       "bm.close": "Schließen"
     }
@@ -470,7 +473,7 @@
     return {
       temp: a.leg_c, tempTxt: a.leg_c == null ? "" : szam(a.leg_c, 1) + " °C",
       wind: wind,
-      tag: esc(tx("wx.measured") + ": " + nev(a.nev))
+      tag: esc(tx(a.leg_c == null ? "wx.measured.wind" : "wx.measured") + ": " + nev(a.nev))
     };
   };
 

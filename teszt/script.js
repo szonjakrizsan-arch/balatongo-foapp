@@ -1038,7 +1038,7 @@ if (window.router && typeof window.router.setBg === "function") {
         html += `
       <div class="forecast-item forecast-now">
         <p>${t("weather.now_title")}</p>
-        ${getWeatherIcon(nowMain)} ${sor.temp != null ? `<span class="${getTempClass(Math.round(sor.temp))}">${sor.tempTxt}</span>, ` : ""}${nowDescP}${sor.wind ? `, ${t("weather.label.wind")}: ${sor.wind}` : ""}
+        ${getWeatherIcon(nowMain)} ${sor.temp != null ? `<span class="${getTempClass(Math.round(sor.temp))}">${sor.tempTxt}</span>, ` : (currentData && currentData.main ? `<span class="${getTempClass(Math.round(currentData.main.temp))}">${Math.round(currentData.main.temp)} °C</span>, ` : "")}${nowDescP}${sor.wind ? `, ${t("weather.label.wind")}: ${sor.wind}` : ""}
         <span class="wx-tag">${sor.tag}</span>
       </div>`;
       }
