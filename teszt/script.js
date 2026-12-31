@@ -1021,7 +1021,17 @@ if (window.router && typeof window.router.setBg === "function") {
 
     let html = `<h3>${data.city.name}</h3>`;
 
-    if (currentData && currentData.main) {
+    // Parti településnél a "Most" értéket a mért parti állomás adja (fent, kiemelve)
+    const coord = data.city && data.city.coord;
+    const partiAllomas =
+      coord && typeof window.bmPartiKozel === "function"
+        ? window.bmPartiKozel(coord.lat, coord.lon)
+        : null;
+    if (partiAllomas && typeof window.bmPartiKiemel === "function") {
+      window.bmPartiKiemel(partiAllomas);
+    }
+
+    if (!partiAllomas && currentData && currentData.main) {
       const nowTemp = Math.round(currentData.main.temp);
       const nowFeels = Math.round(currentData.main.feels_like);
       const nowDesc =
