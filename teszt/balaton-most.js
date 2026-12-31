@@ -39,7 +39,7 @@
       "bm.disclaimer": "A hivatalos jelzés a parti fényjelzés és a met.hu. Tájékoztató adat.",
       "bm.sheet.water.t": "Vízhőmérséklet",
       "bm.sheet.water.p": "A Balaton felszíni vízhőmérsékletét jelenleg egyedül Siófokon mérik. A tó más részein – főleg a sekélyebb déli parton – a víz ettől eltérhet.",
-      "bm.sheet.level.t": "Vízszint",
+      "bm.sheet.level.t": "Vízállás",
       "bm.sheet.level.p1": "Ez nem a víz mélysége, csak a tó szintjét mutató mérőszám: minél nagyobb, annál több víz van a tóban.",
       "bm.sheet.level.p2": "A nyári felső határ 120 cm.",
       "bm.sheet.src": "Tájékoztató adat",
@@ -58,6 +58,8 @@
       "wx.h.gust": "Széllökés",
       "wx.h.air": "Levegő",
       "wx.water": "Víz (Siófok)",
+      "wx.level": "Vízállás",
+      "wx.level.avg": "Balaton-átlag",
       "wx.levels": "Vízállás a mércéken",
       "wx.avg": "Balaton-átlag",
       "wx.levels.note": "Zárójelben: változás az elmúlt 24 órában",
@@ -120,6 +122,8 @@
       "wx.h.gust": "Gusts",
       "wx.h.air": "Air",
       "wx.water": "Water (Siófok)",
+      "wx.level": "Water level",
+      "wx.level.avg": "lake average",
       "wx.levels": "Water levels at the gauges",
       "wx.avg": "Lake average",
       "wx.levels.note": "In brackets: change over the last 24 hours",
@@ -182,6 +186,8 @@
       "wx.h.gust": "Böen",
       "wx.h.air": "Luft",
       "wx.water": "Wasser (Siófok)",
+      "wx.level": "Wasserstand",
+      "wx.level.avg": "Seedurchschnitt",
       "wx.levels": "Pegelstände",
       "wx.avg": "Seedurchschnitt",
       "wx.levels.note": "In Klammern: Veränderung in den letzten 24 Stunden",
@@ -292,25 +298,12 @@
     document.getElementById("bmBasins").innerHTML = basinHtml;
     document.getElementById("bmNote").textContent = note;
 
-    var w = vizAdat(), s = adat && adat.vizszint;
-    document.getElementById("bmWaterK").textContent = tx("bm.water");
-    document.getElementById("bmWaterV").textContent = w ? szam(w.ertek, 1) + " °C" : "–";
-    document.getElementById("bmWaterS").textContent = w ? tx("bm.water.sub") + " · " + ido(w.meres) : "";
-    document.getElementById("bmLevelK").textContent = tx("bm.level");
-    document.getElementById("bmLevelV").textContent = s ? szam(s.ertek_cm, 0) + " cm" : "–";
-    document.getElementById("bmLevelS").textContent = s
-      ? tx("bm.st." + s.allomas) + (s.valtozas_24h_cm != null ? "\n" + valt(s.valtozas_24h_cm) + " cm " + tx("bm.day") : " · " + ido(s.meres_utc))
-      : "";
     document.getElementById("bmMoreT").textContent = tx("bm.more");
 
-    // Magyarul a postaládában lévő hivatalos szöveg, más nyelven a lefordított változat (a hivatalos nevek magyarul maradnak)
+    // A dobozban már csak a viharjelzés van; a víz és a vízállás az Időjárás oldal "Mért adatok" fülén
     var hm = nyelv() === "hu" ? ((v && v.forras) || tx("bm.attr.hm")) : tx("bm.attr.hm");
-    var ovf = nyelv() === "hu" ? ((s && s.forras) || tx("bm.attr.ovf")) : tx("bm.attr.ovf");
-    var vizHm = w && w.forras === "hm";
     document.getElementById("bmSrc").innerHTML =
-      esc(tx(vizHm ? "bm.src.stormwater" : "bm.src.storm")) + " – " + esc(hm) + "<br>" +
-      esc(tx(vizHm ? "bm.src.level" : "bm.src.water")) + " – " + esc(ovf) + "<br>" +
-      esc(tx("bm.disclaimer"));
+      esc(tx("bm.src.storm")) + " – " + esc(hm) + "<br>" + esc(tx("bm.disclaimer"));
 
     partiRender();
     fulBeallit(wxFul);
@@ -432,6 +425,15 @@
       szintek.push(esc(tx("wx.avg")) + " <b>" + szam(vs.ertek_cm, 0) + " cm</b>" + (vs.valtozas_24h_cm != null ? " (" + valt(vs.valtozas_24h_cm) + ")" : ""));
     }
 
+    // Vízállás a kiemelt állomáshoz: 15 km-en belüli mérce, különben a Balaton-átlag
+    var szintHely = { nev: tx("wx.level.avg"), ertek: vs ? vs.ertek_cm : null, valt: vs ? vs.valtozas_24h_cm : null };
+    var legjobb = null, ld = 15;
+    (vm || []).forEach(function (m) {
+      var d = tav(kiemelt.lat, kiemelt.lon, m.lat, m.lon);
+      if (d <= ld) { ld = d; legjobb = m; }
+    });
+    if (legjobb) szintHely = { nev: legjobb.nev, ertek: legjobb.ertek_cm, valt: legjobb.valtozas_24h_cm };
+
     var hm = nyelv() === "hu" ? ((adat.parti_allomasok && adat.parti_allomasok.forras) || tx("bm.attr.hm")) : tx("bm.attr.hm");
     var ovf = nyelv() === "hu" ? ((adat.vizmercek && adat.vizmercek.forras) || tx("bm.attr.ovf")) : tx("bm.attr.ovf");
 
@@ -445,7 +447,11 @@
           "<div><span>" + esc(tx("wx.h.wind")) + "</span>" + szel + "</div>" +
           "<div><span>" + esc(tx("wx.h.gust")) + "</span>" + kmh(kiemelt.lokes_kmh) + "</div>" +
           "<div><span>" + esc(tx("wx.h.air")) + "</span>" + fok(kiemelt.leg_c) + "</div>" +
-          "<div><span>" + esc(tx("wx.water")) + "</span>" + (w ? szam(w.ertek, 1) + " °C" : '<span class="wx-na">–</span>') + "</div>" +
+          '<div><span>' + esc(tx("wx.water")) + ' <button class="wx-i" type="button" data-bm-lap="water" aria-label="i">i</button></span>' +
+            (w ? '<b class="wx-water">' + szam(w.ertek, 1) + " °C</b>" : '<span class="wx-na">–</span>') + "</div>" +
+          '<div class="wx-full"><span>' + esc(tx("wx.level")) + " (" + esc(szintHely.nev) + ') <button class="wx-i" type="button" data-bm-lap="level" aria-label="i">i</button></span>' +
+            (szintHely.ertek != null ? '<b class="wx-level">' + szam(szintHely.ertek, 0) + " cm</b>" +
+              (szintHely.valt != null ? ' <small class="wx-chg">' + valt(szintHely.valt) + " cm " + esc(tx("bm.day")) + "</small>" : "") : '<span class="wx-na">–</span>') + "</div>" +
         "</div></div>" +
       (sorok ? '<table class="wx-st"><thead><tr><th>' + esc(tx("wx.h.st")) + "</th><th>" + esc(tx("wx.h.wind")) + "</th><th>" +
         esc(tx("wx.h.gust")) + "</th><th>" + esc(tx("wx.h.air")) + "</th></tr></thead><tbody>" + sorok + "</tbody></table>" : "") +
@@ -529,8 +535,11 @@
       var o = glass.classList.toggle("bm-open");
       bar.setAttribute("aria-expanded", o ? "true" : "false");
     });
-    document.getElementById("bmWater").addEventListener("click", function () { lap("water"); });
-    document.getElementById("bmLevel").addEventListener("click", function () { lap("level"); });
+    // A "Mért adatok" fülön lévő i gombok (a tartalom újrarajzolódik, ezért eseménydelegálás)
+    document.addEventListener("click", function (e) {
+      var g = e.target.closest && e.target.closest("[data-bm-lap]");
+      if (g) lap(g.getAttribute("data-bm-lap"));
+    });
     document.getElementById("bmMore").addEventListener("click", function () {
       wxFul = "m";
       if (window.router && typeof window.router.navigate === "function") window.router.navigate("weather");
