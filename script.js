@@ -515,6 +515,21 @@ if (currentName !== selectedFrom) return;
   }
   window.setDateQuick = setDateQuick;
 
+  // ⇅ Honnan és Hová felcserélése
+  function swapPorts() {
+    const f = document.getElementById("fromPort"), to = document.getElementById("toPort");
+    if (!f || !to) return;
+    const a = f.value, b = to.value;
+    const van = (sel, v) => [...sel.options].some((o) => o.value === v);
+    if (van(f, b)) f.value = b;
+    if (van(to, a)) to.value = a;
+    f.dispatchEvent(new Event("change"));
+    to.dispatchEvent(new Event("change"));
+    const box = document.getElementById("results");
+    if (box && box.querySelector(".sc-trip, .sc-none, .sc-empty") && typeof safeSearch === "function") safeSearch();
+  }
+  window.swapPorts = swapPorts;
+
   function searchTrips() {
     console.log("TRIP SAMPLE:",
   GTFS.trips.slice(0, 5)
@@ -544,7 +559,7 @@ if (currentName !== selectedFrom) return;
   const box = document.getElementById("results");
 
   // Sétahajó hint megjelenítése: indulás = érkezés
-  const hint = document.querySelector("#scheduleView .hint");
+  const hint = document.querySelector("#scheduleView .hint:not(.season-note)");
   if (hint) {
     if (fromSel && toSel && fromSel.value && fromSel.value === toSel.value) {
       hint.classList.remove("hidden");
@@ -558,7 +573,9 @@ if (currentName !== selectedFrom) return;
   const dateStr = dateInp.value;
     console.log("DATE DEBUG:", dateStr);
   if (!fromSel.value || !toSel.value || !dateStr) {
-    box.innerHTML = `<p>${t("schedule.missingInputs")}</p>`;
+    // Télen előfordul, hogy a kiválasztott kikötőből egyáltalán nincs hová menni – ilyenkor a téli üzenet jön
+    const nincsCel = fromSel.value && [...toSel.options].filter((o) => o.value).length === 0;
+    box.innerHTML = nincsCel && teliHonap(dateStr) ? teliKartya() : `<p>${t("schedule.missingInputs")}</p>`;
     return;
   }
 
@@ -742,100 +759,90 @@ function safeSearch() {
   searchTrips();
 }
   window.safeSearch = safeSearch;
+  // Téli hónapok (nov.–márc.): barátságos "téli szünet" üzenet a hibaüzenet / "nincs találat" helyett
+  function teliHonap(dateStr) {
+    const d = dateStr ? new Date(dateStr + "T12:00:00") : new Date();
+    const m = d.getMonth() + 1;
+    return m >= 11 || m <= 3;
+  }
+  function teliKartya() {
+    return `<div class="sc-empty">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#v-ship"/></svg>
+      <b>${t("schedule.winter.t")}</b>
+      <p>${t("schedule.winter.p")}</p>
+    </div>`;
+  }
+  window.bgTeliKartya = teliKartya;
+
   function renderResults(list, fromStopId, toStopId) {
     const box = document.getElementById("results");
     if (!box) return;
-
     box.innerHTML = "";
-box.innerHTML = "";
 
-const mapEl = document.getElementById("scheduleMap");
+    // mint eddig: találatoknál a térkép elrejtődik, hogy a járatok legyenek elöl
+    const mapEl = document.getElementById("scheduleMap");
+    if (mapEl) mapEl.style.display = "none";
 
-if (mapEl) {
-  mapEl.style.display = "none";
-}
     const fromStop = byStopId.get(fromStopId);
     const toStop = byStopId.get(toStopId);
+    const fromName = cleanStopName(fromStop?.stop_name || "") || document.getElementById("fromPort")?.value || "";
+    const toName = cleanStopName(toStop?.stop_name || "") || document.getElementById("toPort")?.value || "";
+    const dateStr = document.getElementById("datePick")?.value || "";
 
-    const fromName = cleanStopName(fromStop?.stop_name || "");
-    const toName = cleanStopName(toStop?.stop_name || "");
+    let datumTxt = "";
+    if (dateStr) {
+      try {
+        const loc = { hu: "hu-HU", en: "en-GB", de: "de-DE" }[window.currentLang || "hu"] || "hu-HU";
+        datumTxt = new Date(dateStr + "T12:00:00").toLocaleDateString(loc, { month: "short", day: "numeric", weekday: "long" });
+      } catch (e) { datumTxt = dateStr; }
+    }
 
     if (!list.length) {
+      if (teliHonap(dateStr)) {
+        box.innerHTML = teliKartya();
+        return;
+      }
       box.innerHTML = `
-  <div class="result-head">${fromName} ➜ ${toName}</div>
-  <div style="font-size:0.85rem; opacity:0.8; margin-bottom:6px;">
-    ${t("schedule.directOnly")}
-  </div>
-  <p>${t("schedule.noResults")}</p>
-`;
+  <div class="sc-rh"><h3>${fromName} → ${toName}</h3><small>${datumTxt}</small></div>
+  <div class="sc-rsub">${t("schedule.directOnly")}</div>
+  <p class="sc-none">${t("schedule.noResults")}</p>`;
       return;
     }
 
-    const head = document.createElement("div");
-    head.className = "result-head";
-    head.textContent = `${fromName} ➜ ${toName}`;
-    box.appendChild(head);
-const info = document.createElement("div");
-info.style.fontSize = "0.85rem";
-info.style.opacity = "0.8";
-info.style.marginBottom = "6px";
-info.textContent = t("schedule.directOnly");
+    // Ha a mai napra keresünk, a legközelebbi még el nem indult járat kiemelést kap
+    const most = new Date();
+    const maStr = `${most.getFullYear()}-${String(most.getMonth() + 1).padStart(2, "0")}-${String(most.getDate()).padStart(2, "0")}`;
+    const mostSec = most.getHours() * 3600 + most.getMinutes() * 60;
+    let kovetkezo = -1;
+    if (dateStr === maStr) kovetkezo = list.findIndex((r) => r.depSec >= mostSec);
 
-box.appendChild(info);
-    const ul = document.createElement("ul");
-    ul.className = "results-list";
+    let html = `<div class="sc-rh"><h3>${fromName} → ${toName}</h3><small>${datumTxt}</small></div>
+      <div class="sc-rsub">${t("schedule.directOnly")}</div>`;
 
-    list.forEach((r) => {
-      const li = document.createElement("li");
-      li.className = "result-item";
+    list.forEach((r, i) => {
+      const durMin = Math.round((r.arrSec - r.depSec) / 60);
+      const durationText = durMin < 60
+        ? `${durMin} ${t("schedule.minutes")}`
+        : `${Math.floor(durMin / 60)} ${t("schedule.hours")} ${durMin % 60} ${t("schedule.minutes")}`;
 
-      const timePart = document.createElement("div");
-      timePart.className = "result-time";
-      timePart.textContent = `${r.dep} → ${r.arr}`;
+      const rawRouteName = r.route?.route_long_name || r.trip?.trip_headsign || "";
+      let routeName = rawRouteName;
+      if (rawRouteName === "1 órás sétahajó") routeName = t("schedule.route.cruise1h");
+      else if (rawRouteName === "Naplemente sétahajó") routeName = t("schedule.route.sunset");
+      else if (rawRouteName === "Chill hajó") routeName = t("schedule.route.chill");
 
-      const metaPart = document.createElement("div");
-      metaPart.className = "result-meta";
-      const durationSec = r.arrSec - r.depSec;
-      const durMin = Math.round(durationSec / 60);
-
-      let durationText;
-      if (durMin < 60) {
-        durationText = `${durMin} ${t("schedule.minutes")}`;
-      } else {
-        durationText = `${Math.floor(durMin / 60)} ${t(
-          "schedule.hours"
-        )} ${durMin % 60} ${t("schedule.minutes")}`;
-      }
-
-    const rawRouteName =
-  r.route?.route_long_name || r.trip?.trip_headsign || "";
-
-let routeName = rawRouteName;
-
-if (rawRouteName === "1 órás sétahajó") {
-  routeName = t("schedule.route.cruise1h");
-} else if (rawRouteName === "Naplemente sétahajó") {
-  routeName = t("schedule.route.sunset");
-} else if (rawRouteName === "Chill hajó") {
-  routeName = t("schedule.route.chill");
-}
-
-const extraText =
-  routeName.trim().toLowerCase() === String(r.type).trim().toLowerCase()
-    ? durationText
-    : `${r.type} • ${durationText}`;
-
-metaPart.innerHTML = `
-  <div>${routeName}</div>
-  <div class="result-extra">${extraText}</div>
-`;
-
-      li.appendChild(timePart);
-      li.appendChild(metaPart);
-      ul.appendChild(li);
+      const tipus = String(r.type || "").trim();
+      const mutatTipus = tipus && routeName.trim().toLowerCase() !== tipus.toLowerCase();
+      const komp = /komp|ferry|fähre/i.test(tipus);
+      const sor = `
+        <div class="sc-tm">${String(r.dep).slice(0, 5)}<span>→</span>${String(r.arr).slice(0, 5)}</div>
+        <div class="sc-du">${durationText}</div>
+        <div class="sc-rn">${routeName}${mutatTipus ? `<span class="sc-tp${komp ? " k" : ""}">${tipus}</span>` : ""}</div>`;
+      html += i === kovetkezo
+        ? `<div class="sc-next"><span class="sc-nb">${t("schedule.next")}</span><div class="sc-trip">${sor}</div></div>`
+        : `<div class="sc-trip">${sor}</div>`;
     });
-
-    box.appendChild(ul);
+    box.innerHTML = html;
   }
 
   let scheduleLoaded = false;
@@ -865,7 +872,8 @@ metaPart.innerHTML = `
         loadCsv(GTFS_BASE + FILES.trips),
         loadCsv(GTFS_BASE + FILES.stopTimes),
         loadCsv(GTFS_BASE + FILES.calendar),
-        loadCsv(GTFS_BASE + FILES.calendarDates),
+        // A Bahart téli exportjából hiányozhat a calendar_dates.txt – ilyenkor üres listával megyünk tovább
+        loadCsv(GTFS_BASE + FILES.calendarDates).catch(() => []),
         fetch("https://raw.githubusercontent.com/szonjakrizsan-arch/balatongo-menetrend0926/main/komp.json").then(r => r.json()),
       ]);
 
@@ -887,7 +895,9 @@ metaPart.innerHTML = `
     } catch (e) {
       console.error(e);
       if (box) {
-        box.innerHTML = `<p>${t("schedule.error_load")}</p>`;
+        box.innerHTML = teliHonap(document.getElementById("datePick")?.value || "")
+          ? teliKartya()
+          : `<p class="sc-none">${t("schedule.error_load")}</p>`;
       }
     }
   }
@@ -2736,10 +2746,10 @@ window.translations = {
     "schedule.label.date": "Dátum:",
     "schedule.today": "Ma",
     "schedule.tomorrow": "Holnap",
-    "schedule.search": "🔎 Keresés",
+    "schedule.search": "Keresés",
     "schedule.hint":
-      "ℹ️ Sétahajó esetén a kiindulási pont és az érkezési pont ugyanaz.",
-    "schedule.directOnly": "ℹ️ A menetrend csak közvetlen járatokat jelenít meg.",
+      "Sétahajó esetén a kiindulási pont és az érkezési pont ugyanaz.",
+    "schedule.directOnly": "A menetrend csak közvetlen járatokat jelenít meg.",
     "schedule.selectFrom": "Válassz kiindulási kikötőt",
     "schedule.selectTo": "Válassz érkezési kikötőt",
     "schedule.missingInputs":
@@ -2752,6 +2762,13 @@ window.translations = {
 "schedule.type.party": "Bulihajó",
     "schedule.loading": "Betöltés…",
     "schedule.error_load": "Nem sikerült betölteni a menetrendi adatokat.",
+    "schedule.l.from": "Honnan",
+    "schedule.l.to": "Hová",
+    "schedule.l.date": "Dátum",
+    "schedule.swap": "Irány megfordítása",
+    "schedule.next": "Következő",
+    "schedule.winter.t": "Téli szünet a hajózásban",
+    "schedule.winter.p": "Erre a napra nincs menetrend szerinti járat. A balatoni hajózás szezonális, télen általában szünetel.",
     "schedule.minutes": "perc",
     "schedule.hours": "óra",
     "schedule.route.cruise1h": "1 órás sétahajó",
@@ -2759,7 +2776,7 @@ window.translations = {
 "schedule.route.chill": "Chill hajó",
     "schedule.source":
       "Az adatok a Bahart Zrt. hivatalos szolgáltatásából származnak.",
-    "schedule.seasonal": "ℹ️ A hajómenetrend szezonális. A téli időszakban általában nincs menetrend szerinti hajóforgalom a Balatonon.",
+    "schedule.seasonal": "A hajómenetrend szezonális. A téli időszakban általában nincs menetrend szerinti hajóforgalom a Balatonon.",
 
         // ===== EGYÉB =====
     "generic.back": "Vissza",
@@ -2921,7 +2938,7 @@ window.translations = {
 "help.ferry.title": "Timetable",
 "help.ferry.text": "Here you can find ferry and boat services operated by Bahart Zrt. The information comes from official sources but is provided for informational purposes only.",
 "help.ferry.tip": "Tip: rows shown in grey usually indicate that the service is currently not operating.",
-"schedule.seasonal": "ℹ️ The boat schedule is seasonal. During the winter period, regular passenger services on Lake Balaton are generally not available.",
+"schedule.seasonal": "The boat schedule is seasonal. During the winter period, regular passenger services on Lake Balaton are generally not available.",
 
 "help.hikes.title": "Hiking routes",
 "help.hikes.text": "Here you can browse walking and cycling routes by length and difficulty. The map view helps with orientation, while the “Nearby” button shows routes close to your current location. Ticket information and opening hours are also displayed where available.",
@@ -3099,15 +3116,15 @@ window.translations = {
     "schedule.label.date": "Date:",
     "schedule.today": "Today",
     "schedule.tomorrow": "Tomorrow",
-    "schedule.search": "🔎 Search",
+    "schedule.search": "Search",
     "schedule.hint":
-      "ℹ️ For cruise boats the departure and arrival port are the same.",
+      "For cruise boats the departure and arrival port are the same.",
     "schedule.selectFrom": "Choose a departure port",
     "schedule.selectTo": "Choose an arrival port",
     "schedule.missingInputs":
       "Choose departure port and date – I’ll help you find the next departure.",
     "schedule.noResults": "No sailings found for this route.",
-    "schedule.directOnly": "ℹ️ The schedule shows direct routes only.",
+    "schedule.directOnly": "The schedule shows direct routes only.",
     "schedule.type.regular": "Scheduled boat",
     "schedule.type.cruise": "Cruise boat",
     "schedule.type.sunset": "Sunset cruise",
@@ -3118,6 +3135,13 @@ window.translations = {
 "schedule.type.party": "Party boat",
     "schedule.loading": "Loading…",
     "schedule.error_load": "Could not load timetable data.",
+    "schedule.l.from": "From",
+    "schedule.l.to": "To",
+    "schedule.l.date": "Date",
+    "schedule.swap": "Reverse direction",
+    "schedule.next": "Next",
+    "schedule.winter.t": "Boat services paused for winter",
+    "schedule.winter.p": "There are no scheduled boat services on this day. Boats on Lake Balaton run seasonally and usually pause in winter.",
     "schedule.minutes": "minutes",
     "schedule.hours": "hours",
     "schedule.source": "Data comes from the official service of Bahart Zrt.",
@@ -3459,14 +3483,14 @@ window.translations = {
     "schedule.label.date": "Datum:",
     "schedule.today": "Heute",
     "schedule.tomorrow": "Morgen",
-    "schedule.search": "🔎 Suchen",
+    "schedule.search": "Suchen",
     "schedule.hint":
-      "ℹ️ Bei Rundfahrten ist Abfahrts- und Ankunftshafen derselbe.",
+      "Bei Rundfahrten ist Abfahrts- und Ankunftshafen derselbe.",
     "schedule.selectFrom": "Wähle den Abfahrtshafen",
     "schedule.selectTo": "Wähle den Zielhafen",
     "schedule.missingInputs":
       "Bitte wähle Abfahrtshafen und Datum – ich helfe dir, die nächste Verbindung zu finden.",
-    "schedule.directOnly": "ℹ️ Der Fahrplan zeigt nur Direktverbindungen an.",
+    "schedule.directOnly": "Der Fahrplan zeigt nur Direktverbindungen an.",
     "schedule.noResults": "Für diese Strecke wurde keine Verbindung gefunden.",
     "schedule.type.regular": "Linien-Schiff",
     "schedule.type.cruise": "Rundfahrt / Ausflugsschiff",
@@ -3478,11 +3502,18 @@ window.translations = {
 "schedule.route.chill": "Chill-Boot",
     "schedule.loading": "Wird geladen…",
     "schedule.error_load": "Die Fahrplandaten konnten nicht geladen werden.",
+    "schedule.l.from": "Von",
+    "schedule.l.to": "Nach",
+    "schedule.l.date": "Datum",
+    "schedule.swap": "Richtung tauschen",
+    "schedule.next": "Nächste Abfahrt",
+    "schedule.winter.t": "Winterpause in der Schifffahrt",
+    "schedule.winter.p": "An diesem Tag gibt es keine Linienfahrten. Die Schifffahrt auf dem Balaton ist saisonabhängig und ruht im Winter in der Regel.",
     "schedule.minutes": "Minuten",
     "schedule.hours": "Stunden",
     "schedule.source":
       "Die Daten stammen aus dem offiziellen Dienst der Bahart AG.",
-"schedule.seasonal": "ℹ️ Der Schiffsfahrplan ist saisonabhängig. In den Wintermonaten gibt es in der Regel keinen Linienverkehr auf dem Balaton.",
+"schedule.seasonal": "Der Schiffsfahrplan ist saisonabhängig. In den Wintermonaten gibt es in der Regel keinen Linienverkehr auf dem Balaton.",
 
     "generic.back": "Zurück",
     "footer.copy": "© 2025 BalatonGo",
