@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#000000">
 
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="balaton-most.css?v=18">
+  <link rel="stylesheet" href="balaton-most.css?v=20">
 
   <!-- PapaParse (menetrend) -->
 
@@ -271,59 +271,32 @@
 
           <div class="card">
             <div id="scheduleMap"></div>
-            <h1 data-i18n="schedule.title">Menetrend kereső</h1>
-
-            <label for="fromPort">
-              <b data-i18n="schedule.label.from">Honnan:</b>
-            </label>
-            <select id="fromPort"></select>
-
-            <label for="toPort">
-              <b data-i18n="schedule.label.to">Hová:</b>
-            </label>
-            <select id="toPort"></select>
-
-            <label for="datePick">
-              <b data-i18n="schedule.label.date">Dátum:</b>
-            </label>
-            <input type="date" id="datePick" />
-
-            <div class="quick-dates">
-              <button
-                type="button"
-                class="tag"
-                onclick="setDateQuick('today')"
-                data-i18n="schedule.today"
-              >
-                Ma
-              </button>
-              <button
-                type="button"
-                class="tag"
-                onclick="setDateQuick('tomorrow')"
-                data-i18n="schedule.tomorrow"
-              >
-                Holnap
-              </button>
+            <div class="sc">
+              <div class="sc-pair">
+                <div>
+                  <label for="fromPort" class="sc-l" data-i18n="schedule.l.from">Honnan</label>
+                  <select id="fromPort"></select>
+                </div>
+                <div>
+                  <label for="toPort" class="sc-l" data-i18n="schedule.l.to">Hová</label>
+                  <select id="toPort"></select>
+                </div>
+                <button type="button" class="sc-swap" onclick="swapPorts()" aria-label="⇅">⇅</button>
+              </div>
+              <label for="datePick" class="sc-l sc-l-date" data-i18n="schedule.l.date">Dátum</label>
+              <div class="sc-drow">
+                <input type="date" id="datePick" />
+                <div class="quick-dates">
+                  <button type="button" class="tag" onclick="setDateQuick('today')" data-i18n="schedule.today">Ma</button>
+                  <button type="button" class="tag" onclick="setDateQuick('tomorrow')" data-i18n="schedule.tomorrow">Holnap</button>
+                </div>
+              </div>
+              <button class="btn sc-go" id="searchBtn" onclick="safeSearch()" data-i18n="schedule.search">Keresés</button>
+              <div id="results"></div>
+              <p class="sc-hint hint season-note"><i>i</i><span data-i18n="schedule.seasonal">A hajómenetrend szezonális. A téli időszakban általában nincs menetrend szerinti hajóforgalom a Balatonon.</span></p>
+              <p class="sc-hint hint"><i>i</i><span data-i18n="schedule.hint">Sétahajó esetén a kiindulási pont és az érkezési pont ugyanaz.</span></p>
+              <p class="sc-src" data-i18n="schedule.source">Az adatok a Bahart Zrt. hivatalos szolgáltatásából származnak.</p>
             </div>
-
-            <button
-              class="btn"
-              id="searchBtn"
-              onclick="safeSearch()"
-              data-i18n="schedule.search"
-            >
-              🔎 Keresés
-            </button>
-<p class="hint season-note" data-i18n="schedule.seasonal">
-  ℹ️ A hajómenetrend szezonális. A téli időszakban általában nincs menetrend szerinti hajóforgalom a Balatonon.
-</p>
-
-<p class="hint" data-i18n="schedule.hint">
-  ℹ️ Sétahajó esetén a kiindulási pont és az érkezési pont ugyanaz.
-</p>
-
-            <div id="results"></div>
 
             <div class="bottom-bar glass">
               <button
@@ -336,12 +309,7 @@
               </button>
             </div>
 
-            <!-- Csak forrás megjelölés, NEM globális lábléc -->
-            <p class="schedule-source">
-              <span data-i18n="schedule.source">
-                Az adatok a Bahart Zrt. hivatalos szolgáltatásából származnak.
-              </span>
-            </p>
+
           </div>
         </div>
       </section>
@@ -1749,7 +1717,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <!-- JS KÖNYVTÁRAK A MENÜHÖZ / EMAILHEZ -->
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="script.js?v=16"></script>
+<script src="script.js?v=18"></script>
 <script src="balaton-most.js?v=20"></script>
 
     
