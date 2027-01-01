@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="UTF-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>BalatonGo</title>
+<style>body{margin:0;background:#0b1220;color:#cbd5e1;font-family:system-ui,sans-serif;display:grid;place-items:center;height:100vh}</style>
+</head><body><p>BalatonGo…</p>
+<script>
+// Egyszeri adatátvitel a régi címről (Netlify) az új címre (GitHub Pages).
+// Csak a BalatonGo saját beállításait viszi át (nyelv, kedvencek, avatar, utolsó hely),
+// és csak erre az egy, rögzített címre küld – máshová nem.
+(function () {
+  var CEL = "https://szonjakrizsan-arch.github.io/balatongo-foapp/";
+  var adat = {};
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (/^(balatongo_|bg_)/.test(k)) adat[k] = localStorage.getItem(k);
+    }
+  } catch (e) {}
+  var s = "";
+  try { s = btoa(unescape(encodeURIComponent(JSON.stringify(adat)))); } catch (e) { s = ""; }
+  location.replace(CEL + "#bgmig=" + encodeURIComponent(s));
+})();
+</script></body></html>

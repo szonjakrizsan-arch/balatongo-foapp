@@ -1,6 +1,36 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
+<script>
+// Egyszeri adatátvitel: az app új címén (GitHub Pages) első indításkor átveszi a régi címről
+// (Netlify) a felhasználó beállításait. A Netlify-n ez a kód nem csinál semmit.
+(function () {
+  var FORRAS = "https://joyful-nasturtium-a82292.netlify.app/migrate.html";
+  try {
+    if (location.hostname.indexOf("github.io") < 0) return;
+    var h = location.hash || "";
+    if (h.indexOf("#bgmig=") === 0) {
+      try {
+        var adat = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(7))))) || "{}");
+        Object.keys(adat).forEach(function (k) {
+          if (/^(balatongo_|bg_)/.test(k) && localStorage.getItem(k) === null) localStorage.setItem(k, adat[k]);
+        });
+      } catch (e) {}
+      localStorage.setItem("balatongo_migralva", "1");
+      history.replaceState(null, "", location.pathname + location.search);
+      return;
+    }
+    if (localStorage.getItem("balatongo_migralva") === "1") return;
+    // csak az Android appban (WebView) próbáljuk, legfeljebb kétszer
+    if (!/; wv\)/.test(navigator.userAgent)) { localStorage.setItem("balatongo_migralva", "1"); return; }
+    var p = parseInt(localStorage.getItem("balatongo_migr_probak") || "0", 10);
+    if (p >= 2) { localStorage.setItem("balatongo_migralva", "1"); return; }
+    localStorage.setItem("balatongo_migr_probak", String(p + 1));
+    location.replace(FORRAS);
+  } catch (e) {}
+})();
+</script>
+
   <meta charset="UTF-8" />
   <title>BalatonGo</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
