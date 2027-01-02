@@ -1,5 +1,5 @@
 # Netlify: csak akkor készüljön új éles kiadás, ha az éles app fájljai változtak.
-# A teszt/ mappa a GitHub Pages-en fut, annak a változásai ne fogyasszanak Netlify-kreditet
+# A teszt/ és az eredeti/ mappa a GitHub Pages-en fut, annak a változásai ne fogyasszanak Netlify-kreditet
 # (minden éles kiadás 15 kredit, a havi keret 300).
 [build]
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)teszt'"
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)teszt' ':(exclude)eredeti'"
